@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="fr" class="h-100">
+<html lang="fr">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="">
-    <meta name="author" content="">
-
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="description" content="Les prochains anniversaires de la famille et des amis">
+    <meta name="theme-color" content="#edf2f7" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#111827" media="(prefers-color-scheme: dark)">
 
     <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
     <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
@@ -14,160 +14,416 @@
 
     <title>Anniversaires</title>
 
-    <link rel="stylesheet" href="https://maxcdn.bootstrapcdn.com/font-awesome/4.5.0/css/font-awesome.min.css">
-    <link href='https://fonts.googleapis.com/css?family=Lato:400,300,700' rel='stylesheet' type='text/css'>
-    <link href="https://unpkg.com/tailwindcss@^2/dist/tailwind.min.css" rel="stylesheet">
-
     <style>
-        body, html {
-            padding: 0;
+        :root {
+            color-scheme: light dark;
+            --bg: #edf2f7;
+            --card: #fff;
+            --text: #1f2937;
+            --muted: #5b6472;
+            --control: #d8e0ea;
+            --primary: #2563eb;
+            --link: #2563eb;
+            --accent: #e91e63;
+            --today: #c2185b;
+            --gutter: 1rem;
+        }
+
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #111827;
+                --card: #1f2937;
+                --text: #f3f4f6;
+                --muted: #a8b1bf;
+                --control: #374151;
+                --link: #93c5fd;
+                --today: #f48fb1;
+            }
+        }
+
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
+
+        [x-cloak] {
+            display: none !important;
+        }
+
+        html {
+            -webkit-text-size-adjust: 100%;
+            text-size-adjust: 100%;
+        }
+
+        body {
             margin: 0;
-            height: 100%;
-            background: #edf2f7;
+            background: var(--bg);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+            line-height: 1.4;
         }
 
-        .neon {
-            border: 0.2rem solid #fff;
-            border-radius: 2rem;
-            padding: 0.4em;
-            box-shadow: 0 0 .2rem #fff,
-            0 0 .2rem #fff,
-            0 0 2rem #E91E63,
-            0 0 0.8rem #E91E63,
-            0 0 2.8rem #E91E63,
-            inset 0 0 1.3rem #E91E63;
+        button {
+            font: inherit;
+            color: inherit;
+            border: 0;
+            background: none;
+            cursor: pointer;
+            touch-action: manipulation;
         }
 
+        :focus-visible {
+            outline: 2px solid var(--link);
+            outline-offset: 2px;
+        }
+
+        h1, header, main {
+            padding-left: max(var(--gutter), env(safe-area-inset-left));
+            padding-right: max(var(--gutter), env(safe-area-inset-right));
+        }
+
+        /* Stays reachable while scrolling through the list */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 1;
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: .5rem;
+            padding-top: calc(.5rem + env(safe-area-inset-top));
+            padding-bottom: .75rem;
+            background: var(--bg);
+        }
+
+        h1 {
+            margin: 0;
+            padding-top: calc(.75rem + env(safe-area-inset-top));
+            font-size: 1.5rem;
+            font-weight: 300;
+        }
+
+        .tools {
+            display: flex;
+            gap: .5rem;
+            max-width: 28rem;
+        }
+
+        .tools input {
+            flex: 1;
+            min-width: 0;
+            min-height: 2.75rem;
+            padding: 0 .75rem;
+            border: 1px solid var(--control);
+            border-radius: .75rem;
+            background: var(--card);
+            color: inherit;
+            /* Below 16px, iOS zooms in on focus */
+            font: inherit;
+            font-size: max(1rem, 16px);
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .tools button {
+            min-height: 2.75rem;
+            padding: 0 .75rem;
+            border-radius: .75rem;
+            background: var(--control);
+            font-weight: 600;
+        }
+
+        .tools button:disabled {
+            opacity: .5;
+            cursor: default;
+        }
+
+        .empty {
+            margin: 0;
+            padding: 1rem 0;
+        }
+
+        .sort {
+            display: flex;
+            max-width: 28rem;
+            padding: .2rem;
+            border-radius: .75rem;
+            background: var(--control);
+        }
+
+        .sort button {
+            flex: 1;
+            min-height: 2.75rem;
+            padding: 0 .5rem;
+            border-radius: .6rem;
+            font-weight: 600;
+        }
+
+        .sort button[aria-pressed="true"] {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        main {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+            gap: .75rem;
+            padding-top: .5rem;
+            padding-bottom: calc(2rem + env(safe-area-inset-bottom));
+        }
+
+        .card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            padding: .75rem 1rem;
+            border: 2px solid transparent;
+            border-radius: .75rem;
+            background: var(--card);
+            box-shadow: 0 1px 4px rgb(0 0 0 / .12);
+            cursor: pointer;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .card.neon {
+            border-color: var(--accent);
+            box-shadow: 0 0 .8rem var(--accent), inset 0 0 .6rem rgb(233 30 99 / .35);
+        }
+
+        .info {
+            min-width: 0;
+        }
+
+        .name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .muted {
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .parents button {
+            min-height: 2.75rem;
+            padding: 0 .25rem;
+            margin: 0 -.25rem;
+            color: var(--link);
+        }
+
+        .countdown {
+            flex-shrink: 0;
+            text-align: center;
+        }
+
+        .countdown strong {
+            display: block;
+            font-size: 1.5rem;
+            line-height: 1.1;
+        }
+
+        .countdown .today {
+            color: var(--today);
+            font-weight: 700;
+        }
+
+        @media (min-width: 64rem) {
+            :root {
+                --gutter: 2rem;
+            }
+        }
     </style>
 
     <script>
+        const DAY = 24 * 60 * 60 * 1000;
 
-        const kebabCase = string => string
-            .replace(/([a-z])([A-Z])/g, "$1-$2")
-            .replace(/[\s_]+/g, '-')
-            .toLowerCase();
-
-        const selectHtmlElement = function (id) {
-            const div = document.getElementById(id);
-            div.scrollIntoView({behavior: "smooth", block: "center", inline: "nearest"});
-            div.click();
+        // new Date('YYYY-MM-DD') is UTC, which gives the previous day west of Greenwich
+        const parseDob = function (dob) {
+            const [year, month, day] = dob.split('-').map(Number);
+            return new Date(year, month - 1, day);
         }
+
+        const getAge = function (dob) {
+            const today = new Date();
+            let months = (today.getFullYear() - dob.getFullYear()) * 12 + today.getMonth() - dob.getMonth();
+            if (today.getDate() < dob.getDate()) {
+                months--;
+            }
+            const years = Math.floor(months / 12);
+            const rest = months % 12;
+
+            if (months < 1) {
+                return "moins d'un mois";
+            }
+            const parts = [];
+            if (years > 0) {
+                parts.push(`${years} ${years > 1 ? 'ans' : 'an'}`);
+            }
+            // Months only matter for young children
+            if (years <= 5 && rest > 0) {
+                parts.push(`${rest} mois`);
+            }
+            return parts.join(' ');
+        }
+
+        const daysUntilNext = function (dob) {
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const next = new Date(today.getFullYear(), dob.getMonth(), dob.getDate());
+            if (today > next) {
+                next.setFullYear(today.getFullYear() + 1);
+            }
+            return Math.round((next - today) / DAY);
+        }
+
+        const sorts = {
+            days: (u1, u2) => u1.days - u2.days,
+            age: (u1, u2) => u2.dobTime - u1.dobTime,
+            name: (u1, u2) => u1.name.localeCompare(u2.name, 'fr'),
+        };
+
         const fetchUsers = async function () {
             const response = await fetch('dobs.json');
             const data = await response.json();
             const options = {year: 'numeric', month: 'long', day: 'numeric'};
 
-            const users = data.map(function (person) {
-                const dob = new Date(person.dob);
+            return data.map(function (person) {
+                const dob = parseDob(person.dob);
                 return {
                     ...person,
                     dobTime: dob.getTime(),
                     dobFormatted: dob.toLocaleDateString('fr-FR', options),
                     age: getAge(dob),
-                    days: daysUntilNext(dob.getMonth(), dob.getDate())
+                    days: daysUntilNext(dob)
                 }
             });
-
-            return users.sort(byDays);
         }
 
-        const getAge = function (birthDate) {
-            const diff = (new Date() - new Date(birthDate).getTime()) / (1000 * 60 * 60 * 24 * 365)
-            const year = Math.floor(diff)
+        // Lets "helo" match "Héloïse"
+        const normalize = text => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().trim();
 
-            if (year > 5) {
-                return `${Math.floor(diff)} ans`
-            } else {
-                const yearWord = year > 1 ? "ans" : "an"
-                const month = Math.floor((diff - year) * 12)
-                return (year == 0 ? "" : `${year} ${yearWord}`) + (month == 0 ? "" : ` ${month} mois`)
+        const escapeIcs = text => text.replace(/[\\;,]/g, '\\$&');
+
+        const toIcs = function (users) {
+            const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g, '');
+            const events = users.flatMap(user => [
+                'BEGIN:VEVENT',
+                // Stable, so that importing again updates events instead of duplicating them
+                `UID:${encodeURIComponent(user.name)}@x4d3-birthdays`,
+                `DTSTAMP:${stamp}`,
+                `DTSTART;VALUE=DATE:${user.dob.replaceAll('-', '')}`,
+                'RRULE:FREQ=YEARLY',
+                `SUMMARY:${escapeIcs(`🎂 ${user.name} (${user.dob.slice(0, 4)})`)}`,
+                'TRANSP:TRANSPARENT',
+                'BEGIN:VALARM',
+                'ACTION:DISPLAY',
+                `DESCRIPTION:${escapeIcs(`Anniversaire : ${user.name}`)}`,
+                // 9:00 on the day
+                'TRIGGER:PT9H',
+                'END:VALARM',
+                'END:VEVENT',
+            ]);
+            return ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//x4d3//birthdays//FR', ...events, 'END:VCALENDAR', '']
+                .join('\r\n');
+        }
+
+        const birthdays = () => ({
+            users: [],
+            search: '',
+            sort: 'days',
+            selected: null,
+
+            async init() {
+                this.users = await fetchUsers();
+            },
+
+            get visibleUsers() {
+                const search = normalize(this.search);
+                return this.users
+                    .filter(user => [user.name, user.father, user.mother]
+                        .some(name => name && normalize(name).includes(search)))
+                    .sort(sorts[this.sort]);
+            },
+
+            exportCalendar() {
+                const url = URL.createObjectURL(new Blob([toIcs(this.visibleUsers)], {type: 'text/calendar'}));
+                const link = document.createElement('a');
+                link.href = url;
+                link.download = 'anniversaires.ics';
+                link.click();
+                setTimeout(() => URL.revokeObjectURL(url), 60000);
+            },
+
+            sortBy(sort) {
+                this.sort = sort;
+                window.scrollTo({top: 0});
+            },
+
+            toggle(name) {
+                this.selected = this.selected === name ? null : name;
+            },
+
+            goTo(name) {
+                this.selected = name;
+                if (!this.visibleUsers.some(user => user.name === name)) {
+                    this.search = '';
+                }
+                this.$nextTick(() => document.getElementById(name)?.scrollIntoView({behavior: 'smooth', block: 'center'}));
             }
-        }
-
-        const daysUntilNext = function (month, day) {
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
-            const y = today.getFullYear();
-            const next = new Date(y, month, day);
-            if (today > next) {
-                next.setFullYear(y + 1);
-            }
-            return Math.round((next - today) / 8.64e7);
-        }
-
-        const byName = function (u1, u2) {
-            return u1.name.localeCompare(u2.name)
-        }
-
-        const byDays = function (u1, u2) {
-            return u1.days - u2.days;
-        };
-
-        const byAge = function (u1, u2) {
-            return u2.dobTime - u1.dobTime;
-        }
+        });
     </script>
 
-    <script src="//unpkg.com/alpinejs" defer></script>
+    <script src="https://unpkg.com/alpinejs@3/dist/cdn.min.js" defer></script>
 </head>
 
-<body class="text-white bg-dark h-100 d-flex flex-column">
-
-    <div class="h-full bg-gray-200 text-gray-800 p-4 lg:p-8"
-         x-data="{ users: [] }"
-         x-init="(async () => {users = await fetchUsers() })()">
-        <h1 class="mt-0 mb-3 font-light text-3xl">Anniversaires</h1>
-
-        <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                x-on:click="users.sort(byName)">
-            Ordre alphabétique
-        </button>
-        <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                x-on:click="users.sort(byAge)">
-            Par Age
-        </button>
-        <button class="bg-blue-500 hover:bg-blue-700 text-white font-bold py-2 px-4 rounded"
-                x-on:click="users.sort(byDays)">
-            Prochain anniversaire
-        </button>
-        <div class="flex flex-wrap -mx-2 pb-8">
-            <template x-for="user in users">
-                <div class="w-full md:w-1/2 lg:w-1/3 xl:w-1/4 h-full font-light">
-                    <div x-data="{ open: false }"
-                         @click="open = ! open"
-                         x-bind:id="kebabCase(user.name)"
-                         x-bind:class="(user.days === 0 || open)? 'neon' : ''"
-                         class="flex bg-white rounded-lg shadow-md m-2 border-l-4 border-white hover:shadow-2xl hover:border-pink-500 active:border-pink-500 relative">
-                        <div class="p-4 pr-6 leading-normal">
-                            <div class="font-medium text-xl truncate" x-text="user.name"></div>
-                            <div x-show="user.father && user.mother">
-                                <span class="cursor-pointer"
-                                      @click="selectHtmlElement(kebabCase(user.father))"
-                                      x-text="user.father">
-
-                                </span> -
-                                <span class="cursor-pointer"
-                                      @click="selectHtmlElement(kebabCase(user.mother))"
-                                      x-text="user.mother">
-
-                                </span>
-                            </div>
-
-                            <div class="truncate uppercase text-xs text-gray-500 font-semibold pb-2 tracking-widest"
-                                 x-text="user.age"></div>
-                            <div x-text="user.dobFormatted"></div>
-
-                            <template x-if="user.days === 0">
-                                <div>C'est aujourd'hui !</div>
-                            </template>
-                            <template x-if="user.days !== 0">
-                                <div>dans <span x-text="user.days"></span> jours</div>
-                            </template>
-                        </div>
-                    </div>
-                </div>
-            </template>
+<body x-data="birthdays" x-cloak>
+    <h1>Anniversaires</h1>
+    <header>
+        <div class="tools">
+            <input type="search" placeholder="Rechercher" aria-label="Rechercher un nom" autocomplete="off"
+                   x-model="search" @input="window.scrollTo({top: 0})">
+            <button type="button" title="Ajouter les anniversaires affichés à mon calendrier"
+                    :disabled="visibleUsers.length === 0" @click="exportCalendar()">
+                Calendrier (<span x-text="visibleUsers.length"></span>)
+            </button>
         </div>
-    </div>
+        <div class="sort" role="group" aria-label="Trier par">
+            <button type="button" :aria-pressed="sort === 'days'" @click="sortBy('days')">Prochain</button>
+            <button type="button" :aria-pressed="sort === 'age'" @click="sortBy('age')">Âge</button>
+            <button type="button" :aria-pressed="sort === 'name'" @click="sortBy('name')">Nom</button>
+        </div>
+    </header>
+
+    <main>
+        <template x-if="users.length > 0 && visibleUsers.length === 0">
+            <p class="empty muted">Aucun résultat</p>
+        </template>
+        <template x-for="user in visibleUsers" :key="user.name">
+            <article class="card"
+                     :id="user.name"
+                     :class="{ neon: user.days === 0 || selected === user.name }"
+                     @click="toggle(user.name)">
+                <div class="info">
+                    <div class="name" x-text="user.name"></div>
+                    <div class="muted"><span x-text="user.age"></span> · <span x-text="user.dobFormatted"></span></div>
+                    <template x-if="user.father && user.mother">
+                        <div class="parents">
+                            <button type="button" @click.stop="goTo(user.father)" x-text="user.father"></button>
+                            &amp;
+                            <button type="button" @click.stop="goTo(user.mother)" x-text="user.mother"></button>
+                        </div>
+                    </template>
+                </div>
+                <div class="countdown">
+                    <template x-if="user.days === 0">
+                        <div class="today">Aujourd'hui&nbsp;!</div>
+                    </template>
+                    <template x-if="user.days > 0">
+                        <div class="muted">dans <strong x-text="user.days"></strong> <span x-text="user.days > 1 ? 'jours' : 'jour'"></span></div>
+                    </template>
+                </div>
+            </article>
+        </template>
+    </main>
 </body>
 </html>
